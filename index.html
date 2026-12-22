@@ -150,6 +150,9 @@ body.hide .done{display:none}
 .toast button{border:0;background:var(--hot);color:#fff;border-radius:99px;padding:6px 14px;min-height:40px;font-family:Jua,sans-serif}
 footer{color:var(--mute);font-size:13px;padding:22px 0 70px}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.map{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 13px 5px 10px;min-height:36px;border-radius:999px;background:var(--sky);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;box-shadow:inset 0 -2px 0 light-dark(rgba(0,0,0,.05),rgba(0,0,0,.3))}
+.map svg{width:16px;height:16px;color:var(--hot);flex:none}
+.map span{font-weight:400;color:var(--mute);overflow-wrap:anywhere}
 .thumbs img{width:76px;height:76px;object-fit:cover;border-radius:20px;box-shadow:var(--sh);cursor:zoom-in;background:var(--bg);display:block}
 .thumbs .tw{position:relative}
 .thumbs .rm{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:16px;line-height:1;display:grid;place-items:center}
@@ -170,7 +173,7 @@ footer{color:var(--mute);font-size:13px;padding:22px 0 70px}
   </div>
 
   <section class="panel" id="p-check" role="tabpanel" aria-labelledby="tab-check">
-    <div class="tools"><p>연필 아이콘이나 항목 글자를 누르면 제목과 세부 내용을 따로 편집할 수 있어요.</p></div>
+    <div class="tools"><p>연필 아이콘이나 항목 글자를 누르면 제목, 세부 내용, 장소를 편집할 수 있어요. 장소를 넣으면 고덕지도 바로가기가 생겨요.</p></div>
     <div id="list-check"></div>
     <div class="newg" id="new-check"></div>
   </section>
@@ -214,6 +217,26 @@ const ODEF={
  d27:['발열 내복 상의 + 얇은 니트\n공항·기내에서 벗기 쉽게','발열 내복 하의 + 기모 바지','롱패딩','털모자 + 넥워머 + 장갑\n공항에선 가방에 넣기','두꺼운 양말 + 방한화','KF94 마스크']
 };
 const ADDR='黑龙江省哈尔滨市道里区西四道街33号 你好酒店';
+const SCH=[
+ {id:'sch1',h:'DAY1 · 12/24 목 · 도착',items:[
+  ['s1a','밤 · 하얼빈 타이핑 공항 도착\n입국심사 후 디디·택시로 숙소까지 약 40~60분','哈尔滨太平国际机场'],
+  ['s1b','숙소 체크인 · 你好酒店\n늦은 체크인 미리 알려두기','你好酒店 西四道街'],
+  ['s1c','배달 + 타오바오깡\n배달은 어러머(알리페이) 또는 메이투안\n호텔에 도착한 택배는 프런트에서 받기','']]},
+ {id:'sch2',h:'DAY2 · 12/25 금',items:[
+  ['s2a','아침 · 홍좐제 아침시장 (红专街早市)\n새벽 5시~오전 9시, 6~8시가 가장 붐벼요\n아침은 여기서 먹기','红专街早市'],
+  ['s2b','숙소 잠깐 들르기',''],
+  ['s2c','쇼핑 · 투룽국제상품성 (透笼国际商品城)','透笼国际商品城'],
+  ['s2d','점심 · 라오추지아 (老厨家)\n꿔바로우 원조집, 중앙대가나 숙소 근처 지점으로','老厨家'],
+  ['s2e','숙소 가는 길에 미니소 구경\n중앙대가 매장 이름은 MINISO FRIENDS','MINISO FRIENDS 中央大街'],
+  ['s2f','14:00~14:30 숙소 출발 → 빙설대세계\n해 지는 시간 15:54, 낮 풍경부터 야경까지','哈尔滨冰雪大世界'],
+  ['s2g','저녁 · 중화바로크거리 (老道外)\n구경 + 저녁, 아니면 중앙대가로 이동해서 먹기','中华巴洛克历史文化街区'],
+  ['s2h','(선택) 중앙대가 산책','中央大街'],
+  ['s2i','(선택) 성소피아 성당 야경','圣索菲亚大教堂']]},
+ {id:'sch3',h:'DAY3 · 12/26 토',items:[]},
+ {id:'sch4',h:'DAY4 · 12/27 일 · 귀국',items:[
+  ['s4a','체크아웃 · 짐 보관',''],
+  ['s4b','12:30~13:00 숙소 출발 → 공항\n16:15 비행기','哈尔滨太平国际机场']]}
+];
 const DEF=[
  {id:'doc',h:'입국 서류',items:[
   ['passport','여권 유효기간 확인\n입국일 기준 6개월 이상 남았는지, 사진면 캡처도 저장'],
@@ -266,7 +289,8 @@ const BDEF=[
   ['b9','현지 편의점 핫팩 (暖宝宝)\n모자라면 여기서']]}
 ];
 const KEY='hrb-ck-v3',TABS=['check','buy','outfit'];
-const fresh=def=>def.map(g=>({id:g.id,h:g.h,items:g.items.map(([id,t])=>({id,t,done:0}))}));
+const fresh=def=>def.map(g=>({id:g.id,h:g.h,items:g.items.map(([id,t,pl])=>pl?{id,t,p:pl,done:0}:{id,t,done:0})}));
+const freshS=()=>fresh([...SCH,...DEF]);
 const freshO=()=>DAYS.map(x=>({id:x.id,items:ODEF[x.id].map((t,k)=>({id:'o'+x.id.slice(1)+'-'+k,t,done:0}))}));
 let D=null,undoSnap=null,edit=null,tab='check',tTimer,draft=[],assets=null,assetsTried=0;
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -281,12 +305,16 @@ function load(){
   if(!(v&&Array.isArray(v.S))){
     let S=null;
     try{const x=JSON.parse(localStorage.getItem('hrb-ck-v2'));if(Array.isArray(x))S=x}catch(e){}
-    if(!S){S=fresh(DEF);try{const old=JSON.parse(localStorage.getItem('hrb-ck-v1')||'{}');S.forEach(g=>g.items.forEach(i=>{if(old[i.id])i.done=1}))}catch(e){}}
+    if(!S){S=freshS();try{const old=JSON.parse(localStorage.getItem('hrb-ck-v1')||'{}');S.forEach(g=>g.items.forEach(i=>{if(old[i.id])i.done=1}))}catch(e){}}
     v={S};
   }
   if(!Array.isArray(v.O))v.O=freshO();
   if(!Array.isArray(v.B))v.B=fresh(BDEF);
-  return migB(v);
+  return migS(migB(v));
+}
+function migS(v){
+  if(v.sv!==1){const add=fresh(SCH).filter(g=>!v.S.some(x=>x.id===g.id));v.S.unshift(...add);v.sv=1}
+  return v;
 }
 function migB(v){
   if(v.bv!==2){v.B=v.B.filter(g=>!(g.id==='b-before'||(g.id==='b-gift'&&!g.items.length)));
@@ -299,17 +327,19 @@ const link=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_b
 const okUrl=u=>typeof u==='string'&&(/^\/_blob\//.test(u)||/^data:image\/(jpeg|png|webp|gif);/.test(u)||/^https:\/\//.test(u));
 function fmt(t){const L=String(t).split('\n');const head=L.shift();return `<b>${link(head)}</b>${L.length?`<span class="d">\n${link(L.join('\n'))}</span>`:''}`}
 const I={edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',cam:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+const amap=q=>'https://uri.amap.com/search?keyword='+encodeURIComponent(q)+'&city=0451&src=harbin-trip&callnative=1';
+const pin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const thumbs=(imgs,rm)=>(imgs||[]).filter(m=>okUrl(m.u)).map((m,k)=>`<span class="tw"><img src="${esc(m.u)}" alt="첨부 사진 ${k+1}" data-a="zoom" loading="lazy">${rm?`<button class="rm" data-a="rmimg" data-k="${k}" aria-label="사진 ${k+1} 빼기">✕</button>`:''}</span>`).join('');
-const editor=(key,val,ph,isGroup,imgs)=>{const L=String(val).split('\n'),t=L.shift(),dt=L.join('\n');
+const editor=(key,val,ph,isGroup,imgs,pl,pv)=>{const L=String(val).split('\n'),t=L.shift(),dt=L.join('\n');
   const btns=`<div class="row"><button class="btn" data-a="save">저장</button><button class="btn g" data-a="cancel">취소</button></div>`;
   if(isGroup)return `<div class="ed" data-key="${key}"><label class="fl">${ph}<input class="fi" id="ti-${key}" value="${esc(String(val).replace(/\n/g,' '))}" placeholder="${ph}" enterkeyhint="done"></label>${btns}</div>`;
   const pic=imgs?`<div class="fl">사진<div class="thumbs" id="dr-${key}">${thumbs(draft,1)}</div><div class="row" style="margin-left:0"><label class="btn g upl">${I.cam} 사진 추가<input type="file" accept="image/*" multiple data-up="${key}"></label><span class="ust" id="us-${key}"></span></div></div>`:'';
-  return `<div class="ed" data-key="${key}"><label class="fl">제목<input class="fi" id="ti-${key}" value="${esc(t)}" placeholder="${ph}" enterkeyhint="next"></label><label class="fl">세부 내용<textarea id="ta-${key}" placeholder="메모 (엔터로 줄바꿈, 비워도 돼요)">${esc(dt)}</textarea></label>${pic}${btns}</div>`};
+  return `<div class="ed" data-key="${key}"><label class="fl">제목<input class="fi" id="ti-${key}" value="${esc(t)}" placeholder="${ph}" enterkeyhint="next"></label><label class="fl">세부 내용<textarea id="ta-${key}" placeholder="메모 (엔터로 줄바꿈, 비워도 돼요)">${esc(dt)}</textarea></label>${pl?`<label class="fl">장소 (고덕지도 검색어)<input class="fi" id="pl-${key}" value="${esc(pv||'')}" placeholder="예: 中央大街 (중국어가 정확해요)" enterkeyhint="done" style="font-weight:400"></label>`:''}${pic}${btns}</div>`};
 const groups=()=>[...D.S,...D.B,...D.O];
 const findG=id=>groups().find(g=>g.id===id);
 const findI=id=>{for(const g of groups()){const k=g.items.findIndex(i=>i.id===id);if(k>-1)return [g,k]}return []};
-const itemsHTML=(g,imgs)=>g.items.map(i=>edit==='i:'+i.id?`<li>${editor('i:'+i.id,i.t,'항목 제목',0,imgs)}</li>`:`<li class="it ${i.done?'done':''}"><input type="checkbox" class="ck" id="ck-${i.id}" data-i="${i.id}" ${i.done?'checked':''} aria-label="${esc(i.t.split('\n')[0])} 완료"><div><div class="tx" data-a="iedit" data-i="${i.id}">${fmt(i.t)}</div>${i.imgs&&i.imgs.length?`<div class="thumbs">${thumbs(i.imgs)}</div>`:''}</div><div class="acts"><button class="ib e" data-a="iedit" data-i="${i.id}" aria-label="편집">${I.edit}</button><button class="ib" data-a="idel" data-i="${i.id}" aria-label="삭제">${I.del}</button></div></li>`).join('');
-const addHTML=(g,label,imgs)=>edit==='n:'+g.id?editor('n:'+g.id,'','새 항목 제목',0,imgs):`<button class="add" data-a="iadd" data-g="${g.id}">+ ${label}</button>`;
+const itemsHTML=(g,imgs)=>{const pl=!D.O.includes(g);return g.items.map(i=>edit==='i:'+i.id?`<li>${editor('i:'+i.id,i.t,'항목 제목',0,imgs,pl,i.p)}</li>`:`<li class="it ${i.done?'done':''}"><input type="checkbox" class="ck" id="ck-${i.id}" data-i="${i.id}" ${i.done?'checked':''} aria-label="${esc(i.t.split('\n')[0])} 완료"><div><div class="tx" data-a="iedit" data-i="${i.id}">${fmt(i.t)}</div>${i.p?`<a class="map" href="${esc(amap(i.p))}" target="_blank" rel="noopener">${pin}고덕지도 <span>${esc(i.p)}</span></a>`:''}${i.imgs&&i.imgs.length?`<div class="thumbs">${thumbs(i.imgs)}</div>`:''}</div><div class="acts"><button class="ib e" data-a="iedit" data-i="${i.id}" aria-label="편집">${I.edit}</button><button class="ib" data-a="idel" data-i="${i.id}" aria-label="삭제">${I.del}</button></div></li>`).join('')};
+const addHTML=(g,label,imgs)=>edit==='n:'+g.id?editor('n:'+g.id,'','새 항목 제목',0,imgs,!D.O.includes(g)):`<button class="add" data-a="iadd" data-g="${g.id}">+ ${label}</button>`;
 const aqiLv=a=>a<=50?['좋음','a1']:a<=100?['보통','a1']:a<=150?['조금 나쁨 · 마스크 권장','a2']:['나쁨 · 마스크 필수','a2'];
 
 function renderGroups(t,imgs){
@@ -354,11 +384,13 @@ function commit(key){
   const ta=document.getElementById('ta-'+key);
   const title=ti.value.trim(),det=ta?ta.value.replace(/\s+$/,'').replace(/^\s*\n/,''):'';
   const v=title?(det?title+'\n'+det:title):det;
+  const pe=document.getElementById('pl-'+key),pv=pe?pe.value.trim():null;
+  const setP=it=>{if(pv===null)return;if(pv)it.p=pv;else delete it.p};
   const [k,id]=key.split(':');
   if(k==='ng'){if(v)arr(id).push({id:uid(),h:v,items:[]})}
   else if(k==='g'){const g=findG(id);if(g&&v)g.h=v}
-  else if(k==='n'){const g=findG(id);if(g&&(v||draft.length)){const it={id:uid(),t:v||'사진',done:0};if(draft.length)it.imgs=draft.slice();g.items.push(it)}}
-  else if(k==='i'){const [g,i]=findI(id);if(g){if(v||draft.length){g.items[i].t=v||'사진';if(D.B.includes(g))g.items[i].imgs=draft.slice()}else{snap('항목을 삭제했어요');g.items.splice(i,1)}}}
+  else if(k==='n'){const g=findG(id);if(g&&(v||draft.length)){const it={id:uid(),t:v||'사진',done:0};if(draft.length)it.imgs=draft.slice();setP(it);g.items.push(it)}}
+  else if(k==='i'){const [g,i]=findI(id);if(g){if(v||draft.length){g.items[i].t=v||'사진';setP(g.items[i]);if(D.B.includes(g))g.items[i].imgs=draft.slice()}else{snap('항목을 삭제했어요');g.items.splice(i,1)}}}
   edit=null;draft=[];save();render();
 }
 
@@ -401,6 +433,7 @@ root.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.getElementById('lb').classList.contains('on')){closeLb();return}
   if(!e.target.closest('.ed'))return;
   if(e.key==='Escape'){edit=null;draft=[];render();return}
+  if(e.key==='Enter'&&e.target.id.startsWith('pl-')&&!e.isComposing){e.preventDefault();commit(e.target.closest('.ed').dataset.key);return}
   if(e.key==='Enter'&&e.target.matches('.fi')&&!e.isComposing){e.preventDefault();const ta=e.target.closest('.ed').querySelector('textarea');if(ta)ta.focus();else commit(e.target.closest('.ed').dataset.key)}
 });
 root.addEventListener('change',e=>{
@@ -436,14 +469,14 @@ addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
 const hd=document.getElementById('hideDone');
 hd.onclick=()=>{const on=document.body.classList.toggle('hide');hd.setAttribute('aria-pressed',on);hd.textContent=on?'완료 보기':'완료 숨기기'};
 document.getElementById('uncheck').onclick=()=>{snap('체크를 모두 해제했어요');arr(tab).forEach(g=>g.items.forEach(i=>i.done=0));save();render()};
-document.getElementById('restore').onclick=()=>{snap('처음 목록으로 되돌렸어요');if(tab==='outfit')D.O=freshO();else if(tab==='buy'){D.B=fresh(BDEF);D.bv=2}else D.S=fresh(DEF);save();render()};
+document.getElementById('restore').onclick=()=>{snap('처음 목록으로 되돌렸어요');if(tab==='outfit')D.O=freshO();else if(tab==='buy'){D.B=fresh(BDEF);D.bv=2}else D.S=freshS();save();render()};
 
 const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),dd=Math.round((new Date(2026,11,24)-t0)/864e5);
 document.getElementById('dday').textContent=dd>0?`D-${dd}`:dd===0?'D-DAY':'즐거운 여행!';
 
-addEventListener('claude:export',e=>e.detail.setRows('#list-check',[...D.S.map(g=>({g,h:g.h})),...D.B.map(g=>({g,h:'사야할 것 · '+g.h})),...D.O.map(g=>({g,h:'옷차림 '+(DAYS.find(x=>x.id===g.id)||{d:''}).d}))].flatMap(({g,h})=>g.items.map(i=>({'목록':h,'항목':i.t,'사진':(i.imgs||[]).filter(m=>/^\/_blob\//.test(m.u)).map(m=>m.u).join(' '),'완료':i.done?'예':'아니오'})))));
+addEventListener('claude:export',e=>e.detail.setRows('#list-check',[...D.S.map(g=>({g,h:g.h})),...D.B.map(g=>({g,h:'사야할 것 · '+g.h})),...D.O.map(g=>({g,h:'옷차림 '+(DAYS.find(x=>x.id===g.id)||{d:''}).d}))].flatMap(({g,h})=>g.items.map(i=>({'목록':h,'항목':i.t,'장소':i.p||'','사진':(i.imgs||[]).filter(m=>/^\/_blob\//.test(m.u)).map(m=>m.u).join(' '),'완료':i.done?'예':'아니오'})))));
 
-const start=d=>{D=(d&&d.D&&Array.isArray(d.D.S))?d.D:load();if(!D.B)D.B=fresh(BDEF);D=migB(D);if(!D.O)D.O=freshO();
+const start=d=>{D=(d&&d.D&&Array.isArray(d.D.S))?d.D:load();if(!D.B)D.B=fresh(BDEF);D=migS(migB(D));if(!D.O)D.O=freshO();
   let t=location.hash.slice(1);if(!TABS.includes(t)){try{t=localStorage.getItem('hrb-tab2')||'check'}catch(e){t='check'}}
   render();setTab(t)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
