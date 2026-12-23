@@ -217,6 +217,7 @@ footer{color:var(--mute);font-size:13px;padding:22px 0 70px}
   </div>
   <section class="panel" id="p-copy" role="tabpanel" aria-labelledby="tab-copy" hidden>
     <div class="tools"><p>복사 버튼을 누르면 중국어 문장이 복사돼요. "크게 보기"로 택시 기사나 직원에게 화면을 바로 보여줄 수도 있어요.</p></div>
+    <div class="box" style="margin-top:14px"><b>배달 앱 주문 팁</b><small style="font-size:14px;margin-top:4px">· 전화번호 칸에는 +82 한국 번호를 넣어요<br>· 요청사항(备注) 칸에 아래 배달 멘트를 붙여넣어요<br>· 주소 아래 "联系不上放哪里(연락 안 되면 어디에 둘까요)"를 눌러 前台(프런트)를 골라요<br>· 직원이 없는 호텔은 프런트로 내려오라는 전화가 올 수도 있어요</small></div>
     <div class="cps" id="cps"></div>
     <div class="newg" id="new-copy"></div>
   </section>
@@ -250,7 +251,10 @@ const OODEF={
 };
 const CDEF=[
  ['cp1','호텔 주소 (택시·배달용)','黑龙江省哈尔滨市道里区西四道街33号 你好酒店'],
- ['cp2','외국인이라 전화가 어려워요. 채팅으로 연락 주세요','您好，我是外国人，不会说中文，没办法接电话。请用文字消息联系我，谢谢！']
+ ['cp2','외국인이라 전화가 어려워요. 채팅으로 연락 주세요','您好，我是外国人，不会说中文，没办法接电话。请用文字消息联系我，谢谢！'],
+ ['cp3','배달 요청사항 · 중국 번호가 없어요, 방까지 배달해주세요','没有中国号码，请把我的外卖送到房间，谢谢'],
+ ['cp4','배달 요청사항 · 연락이 안 되면 프런트에 맡겨주세요','如果联系不上，请放在酒店前台，谢谢'],
+ ['cp5','방 번호 알려주기 (____에 방 번호 넣어 수정)','我的房间号是____，请送到房间门口，谢谢']
 ];
 const freshC=()=>CDEF.map(([id,k,z])=>({id,k,z}));
 const SCH=[
@@ -383,7 +387,7 @@ function load(){
   if(!Array.isArray(v.B))v.B=fresh(BDEF);
   return migA(migK(migS(migB(v))));
 }
-function migA(v){(v.S||[]).forEach(g=>g.items.forEach(i=>{if(i.id==='addr'&&i.t==='호텔 중국어 주소 저장\n택시 기사에게 보여주기용 (아래 복사 버튼)')i.t='호텔 중국어 주소 저장\n택시 기사에게 보여주기용 (복사 탭에 있어요)'}));if(!Array.isArray(v.C))v.C=freshC();return v}
+function migA(v){(v.S||[]).forEach(g=>g.items.forEach(i=>{if(i.id==='addr'&&i.t==='호텔 중국어 주소 저장\n택시 기사에게 보여주기용 (아래 복사 버튼)')i.t='호텔 중국어 주소 저장\n택시 기사에게 보여주기용 (복사 탭에 있어요)'}));if(!Array.isArray(v.C))v.C=freshC();if(v.cv!==1){freshC().forEach(c=>{if(!v.C.some(x=>x.id===c.id))v.C.push(c)});v.cv=1}return v}
 function migK(v){
   if(v.kv!==1){
     const NEW=['wear','care','gear'],fr=fresh(DEF).filter(g=>NEW.includes(g.id));
